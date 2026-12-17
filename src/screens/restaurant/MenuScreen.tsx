@@ -29,6 +29,7 @@ import {
   createManagementSupplement,
   createDish,
   updateDish,
+  toggleDishAvailability,
   createMenu,
   deleteDish,
   deleteMenu,
@@ -49,6 +50,12 @@ const COMMISSION_RATE = 0.1;
 const round2 = (n: number) => Math.round(n * 100) / 100;
 const toClientPrice = (restaurantPrice: number) => round2(restaurantPrice * (1 + COMMISSION_RATE));
 const toRestaurantPrice = (clientPrice: number) => round2(clientPrice / (1 + COMMISSION_RATE));
+
+// Les 14 allergènes à déclaration obligatoire (LMIV) — mêmes codes que DISH_ALLERGENS de l'API
+const ALLERGEN_CODES = [
+  'gluten', 'crustaceans', 'eggs', 'fish', 'peanuts', 'soy', 'milk',
+  'nuts', 'celery', 'mustard', 'sesame', 'sulphites', 'lupin', 'molluscs',
+];
 
 const ImagePicker = Platform.OS !== 'web' ? require('react-native-image-picker') : null;
 
@@ -72,6 +79,9 @@ const RestaurantMenuScreen = ({navigation}: any) => {
   const [dishPrice, setDishPrice] = useState('');
   const [dishImageUrl, setDishImageUrl] = useState('');
   const [dishCateringOnly, setDishCateringOnly] = useState(false);
+  const [dishWeight, setDishWeight] = useState('');
+  const [dishAllergens, setDishAllergens] = useState<string[]>([]);
+  const [togglingDishId, setTogglingDishId] = useState<number | null>(null);
   // Plat en cours de modification ; null = création
   const [editingDish, setEditingDish] = useState<ManagementDish | null>(null);
   const [menuName, setMenuName] = useState('');
@@ -156,6 +166,8 @@ const RestaurantMenuScreen = ({navigation}: any) => {
     setDishPrice('');
     setDishImageUrl('');
     setDishCateringOnly(false);
+    setDishWeight('');
+    setDishAllergens([]);
     setModalDish(true);
   };
 
@@ -166,6 +178,8 @@ const RestaurantMenuScreen = ({navigation}: any) => {
     setDishPrice(String(toRestaurantPrice(dish.price)));
     setDishImageUrl(dish.dish_image_url ?? '');
     setDishCateringOnly(!!dish.catering_only);
+    setDishWeight(dish.weight_grams ? String(dish.weight_grams) : '');
+    setDishAllergens(Array.isArray(dish.allergens) ? dish.allergens : []);
     setModalDish(true);
   };
 
@@ -295,6 +309,8 @@ const RestaurantMenuScreen = ({navigation}: any) => {
           is_available: editingDish.is_available,
           hidden_from_marketplace: editingDish.hidden_from_marketplace,
           is_grocery_product: editingDish.is_grocery_product,
+          allergens: dishAllergens,
+          weight_grams: parseInt(dishWeight, 10),
         });
       } else {
         await createDish({
@@ -303,6 +319,8 @@ const RestaurantMenuScreen = ({navigation}: any) => {
           price,
           dish_image_url: dishImageUrl.trim() || DEFAULT_IMAGE_URL,
           catering_only: dishCateringOnly,
+          allergens: dishAllergens,
+          weight_grams: parseInt(dishWeight, 10),
         });
       }
       setModalDish(false);
@@ -327,6 +345,10 @@ const RestaurantMenuScreen = ({navigation}: any) => {
     }
     if (isNaN(price) || price < 0) {
       alert(t('restaurantMenu.errorTitle'), t('restaurantMenu.invalidPrice'));
+      return;
+    }
+    if (!(parseInt(dishWeight, 10) > 0)) {
+      alert(t('restaurantMenu.errorTitle'), t('restaurantMenu.weightRequired'));
       return;
     }
     doCreateDish();
@@ -389,6 +411,19 @@ const RestaurantMenuScreen = ({navigation}: any) => {
   const visibleMenus = menus.filter((m) => matches(m.name) || (m.dishes ?? []).some((d) => matches(d.name)));
   const visibleSupplements = supplements.filter((s) => matches(s.name) || matches(getDishName(s.dish_id)));
 
+  // « Épuisé » en un geste : le plat disparaît (ou réapparaît) aussitôt de la boutique client
+  const handleToggleAvailability = async (dish: ManagementDish) => {
+    setTogglingDishId(dish.id);
+    try {
+      const updated = await toggleDishAvailability(dish.id);
+      setAllDishes(prev => prev.map(d => (d.id === dish.id ? { ...d, is_available: updated.is_available } : d)));
+    } catch (e: any) {
+      alert(t('restaurantMenu.errorTitle'), formatAxiosError(e, t('restaurantMenu.toggleError')));
+    } finally {
+      setTogglingDishId(null);
+    }
+  };
+
   const renderDishCard = (item: ManagementDish) => {
     const dishSupplements = getSupplementsForDish(item.id);
     const imageUrl = item.dish_image_url ?? (item as any).image_url;
@@ -418,6 +453,14 @@ const RestaurantMenuScreen = ({navigation}: any) => {
             </View>
           )}
           <Text style={styles.dishPrice}>{item.price.toFixed(2)} €</Text>
+          <TouchableOpacity
+            onPress={() => handleToggleAvailability(item)}
+            disabled={togglingDishId === item.id}
+            style={[styles.availabilityPill, item.is_available === false && styles.availabilityPillSoldOut]}>
+            <Text style={[styles.availabilityText, item.is_available === false && styles.availabilityTextSoldOut]}>
+              {item.is_available === false ? t('restaurantMenu.soldOut') : t('restaurantMenu.available')}
+            </Text>
+          </TouchableOpacity>
         </View>
         <View style={styles.cardActions}>
           <TouchableOpacity
@@ -679,6 +722,31 @@ const RestaurantMenuScreen = ({navigation}: any) => {
                   )}
                 </TouchableOpacity>
               )}
+            </View>
+            <TextInput
+              style={styles.input}
+              placeholder={t('restaurantMenu.weightPlaceholder')}
+              value={dishWeight}
+              onChangeText={setDishWeight}
+              placeholderTextColor={Colors.textLight}
+              keyboardType="number-pad"
+            />
+            <Text style={styles.imageUploadLabel}>{t('restaurantMenu.allergensLabel')}</Text>
+            <Text style={styles.clientPriceHint}>{t('restaurantMenu.allergensHint')}</Text>
+            <View style={styles.allergenGrid}>
+              {ALLERGEN_CODES.map(code => {
+                const selected = dishAllergens.includes(code);
+                return (
+                  <TouchableOpacity
+                    key={code}
+                    onPress={() => setDishAllergens(prev => (selected ? prev.filter(a => a !== code) : [...prev, code]))}
+                    style={[styles.allergenChip, selected && styles.allergenChipSelected]}>
+                    <Text style={[styles.allergenChipText, selected && styles.allergenChipTextSelected]}>
+                      {t(`allergens.${code}`)}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
             </View>
             <View style={styles.toggleRow}>
               <View style={styles.toggleInfo}>
@@ -1329,6 +1397,49 @@ const styles = StyleSheet.create({
   },
   uploadBtnDisabled: {
     opacity: 0.6,
+  },
+  availabilityPill: {
+    alignSelf: 'flex-start',
+    marginTop: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 999,
+    backgroundColor: '#DDEECB',
+  },
+  availabilityPillSoldOut: {
+    backgroundColor: Colors.terracotta,
+  },
+  availabilityText: {
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: Colors.darkGreen,
+  },
+  availabilityTextSoldOut: {
+    color: Colors.namkeWhite,
+  },
+  allergenGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 16,
+  },
+  allergenChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  allergenChipSelected: {
+    backgroundColor: Colors.darkGreen,
+    borderColor: Colors.darkGreen,
+  },
+  allergenChipText: {
+    fontSize: 13,
+    color: Colors.text,
+  },
+  allergenChipTextSelected: {
+    color: Colors.cream,
   },
   supplementsRow: {
     flexDirection: 'row',

@@ -17,6 +17,8 @@ export interface DishApi {
     cuisine_type?: string;
     rating?: number;
   };
+  allergens?: string[] | null;
+  weight_grams?: number | null;
 }
 
 export interface DishForDetail {
@@ -31,6 +33,7 @@ export interface DishForDetail {
   restaurantId?: string;
   ingredients?: string[];
   allergens?: string[];
+  weightGrams?: number;
   calories?: number;
 }
 
@@ -53,6 +56,8 @@ function toDishForDetail(d: DishApi): DishForDetail {
     imageUrl,
     restaurantName: d.restaurant?.name,
     restaurantId: d.restaurant_id ? String(d.restaurant_id) : undefined,
+    allergens: d.allergens ?? undefined,
+    weightGrams: d.weight_grams ?? undefined,
   };
 }
 

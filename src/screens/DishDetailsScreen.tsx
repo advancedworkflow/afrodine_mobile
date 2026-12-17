@@ -201,6 +201,9 @@ const DishDetailsScreen: React.FC<DishDetailsScreenProps> = ({
               {dish.deliveryTime ?? '—'}
             </Text>
             <Text style={styles.description}>{dish.description}</Text>
+            {dish.weightGrams ? (
+              <Text style={styles.metaLine}>{t('dishDetails.weight', {grams: dish.weightGrams})}</Text>
+            ) : null}
           </View>
 
           {/* Ingredients */}
@@ -225,7 +228,7 @@ const DishDetailsScreen: React.FC<DishDetailsScreenProps> = ({
                 {dish.allergens.map((allergen: string, index: number) => (
                   <View key={index} style={styles.allergenTag}>
                     <IconWrapper name="warning-outline" size={16} color={Colors.error} />
-                    <Text style={styles.allergenText}>{allergen}</Text>
+                    <Text style={styles.allergenText}>{t(`allergens.${allergen}`, allergen)}</Text>
                   </View>
                 ))}
               </View>

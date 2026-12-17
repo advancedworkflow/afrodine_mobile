@@ -612,7 +612,8 @@
     "allergens": "Allergene",
     "sideDishes": "Beilagen",
     "addToCartPrice": "Hinzufügen · {{price}} €",
-    "plusDeliveryFee": "(+ {{fee}} € Lieferung)"
+    "plusDeliveryFee": "(+ {{fee}} € Lieferung)",
+    "weight": "Gewicht: ca. {{grams}} g"
   },
   "cart": {
     "requiredFieldTitle": "Pflichtfeld",
@@ -711,7 +712,8 @@
     "loginToSeeBalance": "Melden Sie sich an, um Ihren Punktestand zu sehen.",
     "restaurantImages": "Bilder des Restaurants",
     "viewCart_one": "Warenkorb ansehen · {{count}} Artikel",
-    "viewCart_other": "Warenkorb ansehen · {{count}} Artikel"
+    "viewCart_other": "Warenkorb ansehen · {{count}} Artikel",
+    "notTakingOrders": "Dieser Anbieter nimmt gerade keine Bestellungen an."
   },
   "promoBanner": {
     "defaultSubtitle": "Auf Ihre erste\nBestellung",
@@ -1016,7 +1018,13 @@
     "amountToWithdraw": "Auszuzahlender Betrag (€)",
     "balance": "Guthaben: {{amount}} €",
     "cancel": "Abbrechen",
-    "confirm": "Bestätigen"
+    "confirm": "Bestätigen",
+    "shopOpen": "Shop geöffnet",
+    "shopClosed": "Shop geschlossen",
+    "shopOpenHint": "Kunden können bestellen. Schließen Sie, wenn Sie überlastet sind oder sich verspäten.",
+    "shopClosedHint": "Keine neuen Bestellungen möglich.",
+    "shopToggleError": "Der Shop-Status konnte nicht geändert werden.",
+    "kycPending": "Ihr Shop ist noch nicht sichtbar: Laden Sie Ihren Gewerbeschein und Ihr Gesundheitszeugnis auf der namke-Website hoch und warten Sie auf die Freigabe durch das Team."
   },
   "restaurantEmployeeForm": {
     "roles": {
@@ -1481,6 +1489,29 @@
     "saveDish": "Speichern",
     "saving": "Wird gespeichert...",
     "dishUpdated": "Gericht aktualisiert.",
-    "updateDishError": "Das Gericht konnte nicht aktualisiert werden."
+    "updateDishError": "Das Gericht konnte nicht aktualisiert werden.",
+    "weightPlaceholder": "Ungefähres Gewicht (g) *",
+    "weightRequired": "Geben Sie das ungefähre Gewicht des Gerichts an (in Gramm).",
+    "allergensLabel": "Enthaltene Allergene",
+    "allergensHint": "Tippen Sie jedes Allergen an, das im Gericht enthalten ist.",
+    "available": "Verfügbar",
+    "soldOut": "Ausverkauft",
+    "toggleError": "Die Verfügbarkeit konnte nicht geändert werden."
+  },
+  "allergens": {
+    "gluten": "Gluten",
+    "crustaceans": "Krebstiere",
+    "eggs": "Eier",
+    "fish": "Fisch",
+    "peanuts": "Erdnüsse",
+    "soy": "Soja",
+    "milk": "Milch",
+    "nuts": "Schalenfrüchte",
+    "celery": "Sellerie",
+    "mustard": "Senf",
+    "sesame": "Sesam",
+    "sulphites": "Sulfite",
+    "lupin": "Lupinen",
+    "molluscs": "Weichtiere"
   }
 }

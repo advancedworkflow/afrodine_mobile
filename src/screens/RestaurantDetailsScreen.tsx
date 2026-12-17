@@ -193,6 +193,7 @@ const RestaurantDetailsScreen: React.FC<RestaurantDetailsScreenProps> = ({
             hours: hoursDisplay,
             minimumOrder: restData.minimum_order ?? undefined,
             isCertified: restData.is_certified === true,
+            isAcceptingOrders: restData.is_accepting_orders !== false,
             loyaltyEnabled: restData.loyalty_enabled !== false,
             loyaltyTrancheEuros:
               restData.loyalty_tranche_euros != null
@@ -451,6 +452,9 @@ const RestaurantDetailsScreen: React.FC<RestaurantDetailsScreenProps> = ({
             </Text>
             {restaurant.minimumOrder != null && (
               <Text style={styles.metaHighlight}>{t('restaurantDetails.minOrder', {amount: Number(restaurant.minimumOrder).toFixed(0)})}</Text>
+            )}
+            {!restaurant.isAcceptingOrders && (
+              <Text style={styles.closedNotice}>{t('restaurantDetails.notTakingOrders')}</Text>
             )}
           </View>
 
@@ -953,6 +957,18 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: fontHeading,
     color: Colors.darkGreen,
+  },
+  closedNotice: {
+    alignSelf: 'flex-start',
+    marginTop: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 999,
+    overflow: 'hidden',
+    backgroundColor: Colors.terracotta,
+    color: Colors.namkeWhite,
+    fontSize: 13,
+    fontWeight: '600',
   },
   tabContainer: {
     flexDirection: 'row',

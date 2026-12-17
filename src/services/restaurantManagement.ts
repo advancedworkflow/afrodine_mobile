@@ -99,6 +99,8 @@ export interface ManagementDish {
   diet_type?: string;
   hidden_from_marketplace?: boolean;
   is_grocery_product?: boolean;
+  allergens?: string[] | null;
+  weight_grams?: number | null;
 }
 
 export interface MenuWithDishes {
@@ -142,6 +144,8 @@ export interface DishCreatePayload {
   catering_only?: boolean;
   hidden_from_marketplace?: boolean;
   is_grocery_product?: boolean;
+  allergens?: string[] | null;
+  weight_grams?: number | null;
 }
 
 export interface MenuCreatePayload {
@@ -161,6 +165,8 @@ export async function createDish(payload: DishCreatePayload): Promise<Management
     diet_type: payload.diet_type ?? 'none',
     is_available: payload.is_available ?? true,
     catering_only: payload.catering_only ?? false,
+    allergens: payload.allergens ?? [],
+    weight_grams: payload.weight_grams ?? null,
   });
   return data;
 }
@@ -178,8 +184,25 @@ export async function updateDish(dishId: number, payload: Partial<DishCreatePayl
     // Le PUT remplace tout le plat : sans ces champs, le backend les remettrait à false
     hidden_from_marketplace: payload.hidden_from_marketplace ?? false,
     is_grocery_product: payload.is_grocery_product ?? false,
+    // null = non envoyé : le backend garde les valeurs enregistrées
+    allergens: payload.allergens ?? null,
+    weight_grams: payload.weight_grams ?? null,
   });
   return data;
+}
+
+/** « Épuisé » : bascule la disponibilité d'un plat (masqué de la boutique client quand épuisé) */
+export async function toggleDishAvailability(dishId: number): Promise<ManagementDish> {
+  const { data } = await api.put<ManagementDish>(`${BASE}/dishes/${dishId}/toggle`);
+  return data;
+}
+
+/** Boutique ouverte / fermée : fermée, plus aucune nouvelle commande */
+export async function setAcceptingOrders(isAcceptingOrders: boolean): Promise<boolean> {
+  const { data } = await api.put<{ is_accepting_orders: boolean }>(`${BASE}/accepting-orders`, {
+    is_accepting_orders: isAcceptingOrders,
+  });
+  return data.is_accepting_orders;
 }
 
 export async function createMenu(payload: MenuCreatePayload): Promise<MenuRead> {
@@ -281,6 +304,8 @@ export interface RestaurantProfileRead {
   minimum_order?: number;
   rating?: number;
   is_active?: boolean;
+  is_certified?: boolean;
+  is_accepting_orders?: boolean;
   bio?: string;
   website_url?: string;
   facebook_link?: string;

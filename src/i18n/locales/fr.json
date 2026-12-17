@@ -612,7 +612,8 @@
     "allergens": "Allergènes",
     "sideDishes": "Accompagnements",
     "addToCartPrice": "Ajouter · {{price}} €",
-    "plusDeliveryFee": "(+ {{fee}} € livr.)"
+    "plusDeliveryFee": "(+ {{fee}} € livr.)",
+    "weight": "Poids : environ {{grams}} g"
   },
   "cart": {
     "requiredFieldTitle": "Champ requis",
@@ -711,7 +712,8 @@
     "loginToSeeBalance": "Connectez-vous pour voir votre solde de points.",
     "restaurantImages": "Images du restaurant",
     "viewCart_one": "Voir le panier · {{count}} article",
-    "viewCart_other": "Voir le panier · {{count}} articles"
+    "viewCart_other": "Voir le panier · {{count}} articles",
+    "notTakingOrders": "Ce vendeur ne prend pas de commandes pour le moment."
   },
   "promoBanner": {
     "defaultSubtitle": "Sur votre première\ncommande",
@@ -1016,7 +1018,13 @@
     "amountToWithdraw": "Montant à retirer (€)",
     "balance": "Solde : {{amount}} €",
     "cancel": "Annuler",
-    "confirm": "Confirmer"
+    "confirm": "Confirmer",
+    "shopOpen": "Boutique ouverte",
+    "shopClosed": "Boutique fermée",
+    "shopOpenHint": "Les clients peuvent commander. Fermez si vous êtes débordé ou en retard.",
+    "shopClosedHint": "Aucune nouvelle commande possible.",
+    "shopToggleError": "Impossible de changer l'état de la boutique.",
+    "kycPending": "Votre boutique n'est pas encore visible : envoyez votre Gewerbeschein et votre certificat d'hygiène depuis le site namke, puis attendez la validation de l'équipe."
   },
   "restaurantEmployeeForm": {
     "roles": {
@@ -1481,6 +1489,29 @@
     "saveDish": "Enregistrer",
     "saving": "Enregistrement...",
     "dishUpdated": "Plat modifié.",
-    "updateDishError": "Impossible de modifier le plat."
+    "updateDishError": "Impossible de modifier le plat.",
+    "weightPlaceholder": "Poids approximatif (g) *",
+    "weightRequired": "Indiquez le poids approximatif du plat (en grammes).",
+    "allergensLabel": "Allergènes présents",
+    "allergensHint": "Touchez chaque allergène contenu dans le plat.",
+    "available": "Disponible",
+    "soldOut": "Épuisé",
+    "toggleError": "Impossible de changer la disponibilité du plat."
+  },
+  "allergens": {
+    "gluten": "Gluten",
+    "crustaceans": "Crustacés",
+    "eggs": "Œufs",
+    "fish": "Poisson",
+    "peanuts": "Arachides",
+    "soy": "Soja",
+    "milk": "Lait",
+    "nuts": "Fruits à coque",
+    "celery": "Céleri",
+    "mustard": "Moutarde",
+    "sesame": "Sésame",
+    "sulphites": "Sulfites",
+    "lupin": "Lupin",
+    "molluscs": "Mollusques"
   }
 }

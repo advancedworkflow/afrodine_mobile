@@ -7,7 +7,9 @@ import {
   RefreshControl,
   ActivityIndicator,
   TouchableOpacity,
+  Switch,
 } from 'react-native';
+import {alert} from '../../utils/alert';
 import {useTranslation} from 'react-i18next';
 import TopBar from '../../components/TopBar';
 import IconWrapper from '../../components/IconWrapper';
@@ -19,6 +21,8 @@ import {
   getOrdersAnalytics,
   getManagementReviews,
   getLedgerBalance,
+  getRestaurantProfile,
+  setAcceptingOrders,
   type DashboardStats,
   type RevenueDataPoint,
   type OrdersDataPoint,
@@ -151,6 +155,37 @@ const RestaurantDashboardScreen = ({navigation}: any) => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [chartPeriod, setChartPeriod] = useState<ChartPeriod>('7d');
+  const [shopOpen, setShopOpen] = useState(true);
+  const [certified, setCertified] = useState(true);
+  const [togglingShop, setTogglingShop] = useState(false);
+
+  const loadShopState = async () => {
+    try {
+      const profile = await getRestaurantProfile();
+      if (profile) {
+        setShopOpen(profile.is_accepting_orders !== false);
+        setCertified(profile.is_certified !== false);
+      }
+    } catch {
+      // État inconnu : on garde l'affichage par défaut (ouverte)
+    }
+  };
+
+  // Boutique ouverte / fermée : coupe les nouvelles commandes instantanément
+  const toggleShop = async (open: boolean) => {
+    setTogglingShop(true);
+    try {
+      setShopOpen(await setAcceptingOrders(open));
+    } catch {
+      alert(t('restaurantMenu.errorTitle'), t('restaurantDashboard.shopToggleError'));
+    } finally {
+      setTogglingShop(false);
+    }
+  };
+
+  useEffect(() => {
+    loadShopState();
+  }, []);
 
   const loadWallet = async () => {
     try {
@@ -227,6 +262,7 @@ const RestaurantDashboardScreen = ({navigation}: any) => {
         setRecentReviews([]);
       }
       await loadWallet();
+      await loadShopState();
     } catch (e) {
       setStats({});
       setRevenueData([]);
@@ -291,6 +327,29 @@ const RestaurantDashboardScreen = ({navigation}: any) => {
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[Colors.darkGreen]} />
         }>
+        <View style={[styles.shopCard, !shopOpen && styles.shopCardClosed]}>
+          <View style={styles.shopCardText}>
+            <Text style={[styles.shopTitle, !shopOpen && styles.shopTextClosed]}>
+              {shopOpen ? t('restaurantDashboard.shopOpen') : t('restaurantDashboard.shopClosed')}
+            </Text>
+            <Text style={[styles.shopHint, !shopOpen && styles.shopTextClosed]}>
+              {shopOpen ? t('restaurantDashboard.shopOpenHint') : t('restaurantDashboard.shopClosedHint')}
+            </Text>
+          </View>
+          <Switch
+            value={shopOpen}
+            onValueChange={toggleShop}
+            disabled={togglingShop}
+            trackColor={{ false: Colors.namkeWhite, true: Colors.darkGreen }}
+            thumbColor={Colors.white}
+          />
+        </View>
+        {!certified && (
+          <View style={styles.kycCard}>
+            <IconWrapper name="alert-circle-outline" size={20} color={Colors.primaryDark} />
+            <Text style={styles.kycText}>{t('restaurantDashboard.kycPending')}</Text>
+          </View>
+        )}
         <View style={styles.hero}>
           <Text style={styles.heroLabel}>{t('restaurantDashboard.today')}</Text>
           <Text style={styles.heroValue}>{todayRev.toFixed(0)} €</Text>
@@ -445,6 +504,48 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  shopCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing[3],
+    backgroundColor: '#DDEECB',
+    borderRadius: Radius.lg,
+    paddingHorizontal: Spacing[4],
+    paddingVertical: Spacing[3],
+  },
+  shopCardClosed: {
+    backgroundColor: Colors.terracotta,
+  },
+  shopCardText: {
+    flex: 1,
+    gap: 2,
+  },
+  shopTitle: {
+    fontSize: 17,
+    fontWeight: '700',
+    color: Colors.darkGreen,
+  },
+  shopHint: {
+    fontSize: 13,
+    color: Colors.text,
+  },
+  shopTextClosed: {
+    color: Colors.namkeWhite,
+  },
+  kycCard: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: Spacing[2],
+    backgroundColor: '#FEF0EA',
+    borderRadius: Radius.md,
+    padding: Spacing[3],
+  },
+  kycText: {
+    flex: 1,
+    fontSize: 13,
+    lineHeight: 18,
+    color: '#7A200B',
   },
   hero: {
     backgroundColor: Colors.darkGreen,

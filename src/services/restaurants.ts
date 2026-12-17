@@ -42,6 +42,7 @@ export interface RestaurantApi {
   minimum_order?: number;
   is_active?: boolean;
   is_certified?: boolean;
+  is_accepting_orders?: boolean;
   // Certains endpoints renvoient ces URLs au niveau racine
   banner_image_url?: string;
   logo_url?: string;

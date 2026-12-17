@@ -612,7 +612,8 @@
     "allergens": "Allergens",
     "sideDishes": "Side dishes",
     "addToCartPrice": "Add · {{price}} €",
-    "plusDeliveryFee": "(+ {{fee}} € delivery)"
+    "plusDeliveryFee": "(+ {{fee}} € delivery)",
+    "weight": "Weight: about {{grams}} g"
   },
   "cart": {
     "requiredFieldTitle": "Required field",
@@ -711,7 +712,8 @@
     "loginToSeeBalance": "Log in to see your points balance.",
     "restaurantImages": "Restaurant images",
     "viewCart_one": "View cart · {{count}} item",
-    "viewCart_other": "View cart · {{count}} items"
+    "viewCart_other": "View cart · {{count}} items",
+    "notTakingOrders": "This seller is not taking orders right now."
   },
   "promoBanner": {
     "defaultSubtitle": "On your first\norder",
@@ -1016,7 +1018,13 @@
     "amountToWithdraw": "Amount to withdraw (€)",
     "balance": "Balance: {{amount}} €",
     "cancel": "Cancel",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "shopOpen": "Shop open",
+    "shopClosed": "Shop closed",
+    "shopOpenHint": "Customers can order. Close it if you are overwhelmed or running late.",
+    "shopClosedHint": "No new orders possible.",
+    "shopToggleError": "Could not change the shop status.",
+    "kycPending": "Your shop is not visible yet: upload your trade licence (Gewerbeschein) and hygiene certificate on the namke website, then wait for the team to approve them."
   },
   "restaurantEmployeeForm": {
     "roles": {
@@ -1481,6 +1489,29 @@
     "saveDish": "Save",
     "saving": "Saving...",
     "dishUpdated": "Dish updated.",
-    "updateDishError": "Unable to update the dish."
+    "updateDishError": "Unable to update the dish.",
+    "weightPlaceholder": "Approximate weight (g) *",
+    "weightRequired": "Enter the approximate weight of the dish (in grams).",
+    "allergensLabel": "Allergens present",
+    "allergensHint": "Tap each allergen the dish contains.",
+    "available": "Available",
+    "soldOut": "Sold out",
+    "toggleError": "Could not change the dish availability."
+  },
+  "allergens": {
+    "gluten": "Gluten",
+    "crustaceans": "Crustaceans",
+    "eggs": "Eggs",
+    "fish": "Fish",
+    "peanuts": "Peanuts",
+    "soy": "Soy",
+    "milk": "Milk",
+    "nuts": "Tree nuts",
+    "celery": "Celery",
+    "mustard": "Mustard",
+    "sesame": "Sesame",
+    "sulphites": "Sulphites",
+    "lupin": "Lupin",
+    "molluscs": "Molluscs"
   }
 }
