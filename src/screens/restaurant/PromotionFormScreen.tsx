@@ -31,8 +31,12 @@ import {
 } from '../../services/restaurantManagement';
 import {formatAxiosError} from '../../utils/formatApiError';
 import {
-  calculatePromotionPrice,
+  calculatePromotionServiceFee,
+  getConfigForFormat,
+  getBasePrice,
+  loadPricingConfig,
   formatPromotionPrice,
+  type PricingConfig,
   getFormatDescription,
   DISPLAY_FORMATS,
   DURATION_OPTIONS,
@@ -88,7 +92,17 @@ const PromotionFormScreen = ({navigation, route}: any) => {
 
   const canUseVideo = displayFormat === 'floating_left' || displayFormat === 'section';
   const effectiveMediaType = canUseVideo ? mediaType : 'image';
-  const estimatedPrice = calculatePromotionPrice(displayFormat, slideDuration, effectiveMediaType);
+  const [pricingConfigs, setPricingConfigs] = useState<PricingConfig[]>([]);
+  useEffect(() => {
+    loadPricingConfig().then(setPricingConfigs);
+  }, []);
+  const formatConfig = getConfigForFormat(pricingConfigs, displayFormat);
+  const estimatedPrice = calculatePromotionServiceFee(formatConfig, displayFormat, {
+    startDate: startDate.trim() || null,
+    endDate: endDate.trim() || null,
+    displayDurationSeconds: slideDuration,
+    mediaType: effectiveMediaType,
+  });
 
   useEffect(() => {
     if (promotion) {
@@ -120,7 +134,7 @@ const PromotionFormScreen = ({navigation, route}: any) => {
         setDisplayFormat(df);
       }
       if (mt === 'image' || mt === 'video') setMediaType(mt);
-      const sd = p.slide_duration;
+      const sd = p.display_duration_seconds ?? p.slide_duration;
       if (typeof sd === 'number' && sd >= 5 && sd <= 30) setSlideDuration(sd);
       setBackgroundColor(p.background_color ?? '#FFFFFF');
       setLabel(p.label ?? '');
@@ -260,6 +274,7 @@ const PromotionFormScreen = ({navigation, route}: any) => {
       start_date: startDate.trim() || undefined,
       end_date: endDate.trim() || undefined,
       is_featured: false,
+      display_duration_seconds: slideDuration,
       requires_payment: true,
       cta_label: ctaText.trim() || undefined,
       cta_url: undefined,
@@ -485,9 +500,7 @@ const PromotionFormScreen = ({navigation, route}: any) => {
                   {getFormatDescription(f)}
                 </Text>
                 <Text style={styles.formatPrice}>
-                  {f === 'floating_left' && '7$'}
-                  {f === 'top_banner' && '10$'}
-                  {f === 'section' && '5$'}
+                  {formatPromotionPrice(getBasePrice(getConfigForFormat(pricingConfigs, f), f))}
                 </Text>
               </TouchableOpacity>
             ))}
@@ -665,9 +678,7 @@ const PromotionFormScreen = ({navigation, route}: any) => {
             <Text style={styles.estimatorTitle}>{t('restaurantPromotionForm.costEstimate')}</Text>
             <Text style={styles.estimatorPrice}>{formatPromotionPrice(estimatedPrice)}</Text>
             <Text style={styles.estimatorDetail}>
-              {displayFormat === 'floating_left' && '7$ base + 0.5$/s'}
-              {displayFormat === 'top_banner' && '10$ base + 0.7$/s'}
-              {displayFormat === 'section' && '5$ base + 0.3$/s'}
+              {formatPromotionPrice(getBasePrice(formatConfig, displayFormat))} base
               {effectiveMediaType === 'video' && ' × 1.25'}
             </Text>
           </View>
