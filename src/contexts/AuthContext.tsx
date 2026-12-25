@@ -186,6 +186,10 @@ export const AuthProvider: React.FC<{children: React.ReactNode}> = ({
     if (!GoogleSignin) {
       throw new Error('La connexion Google n\'est pas disponible sur cette plateforme');
     }
+    // Sans identifiant client, le SDK Google iOS lève une exception native qui ferme l'app
+    if (GOOGLE_WEB_CLIENT_ID.startsWith('REPLACE_ME')) {
+      throw new Error('La connexion Google n\'est pas encore disponible. Utilisez votre e-mail et votre mot de passe.');
+    }
     try {
       await GoogleSignin.hasPlayServices({showPlayServicesUpdateDialog: true});
       const result = await GoogleSignin.signIn();
